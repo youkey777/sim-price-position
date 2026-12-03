@@ -53,6 +53,10 @@ h2 small{font-size:13px;color:var(--ink2);font-weight:400;margin-left:8px}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid #bbb;background:#fff;border-radius:999px;padding:5px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.chiplead{font-size:15px;font-weight:800}
+#bandChips .chip{font-size:17px;font-weight:700;padding:9px 22px;border-width:2px;border-color:#222}
+#bandChips .chip[data-band=s]{background:var(--bs)}#bandChips .chip[data-band=m]{background:var(--bm)}#bandChips .chip[data-band=l]{background:var(--bl)}
+#bandChips .chip.on{background:var(--ink)}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 select,input[type=number]{font:inherit;font-size:14px;padding:5px 8px;border:1px solid #bbb;border-radius:8px;background:#fff;color:var(--ink)}
 input[type=number]{width:92px}
@@ -119,14 +123,13 @@ a{color:#1757ac}
   <div class="panel">
     <h2>全体の分布<small>右下ほどお得（ギガが多くて安い）</small></h2>
     <div class="ctrl">
+      <span class="chiplead">ギガ数でしぼる ▶</span>
       <div class="chips" id="bandChips">
         <button class="chip on" data-band="all">すべて</button>
         <button class="chip" data-band="s">小容量 3〜5GB</button>
         <button class="chip" data-band="m">中容量 6〜20GB</button>
         <button class="chip" data-band="l">大容量 21〜100GB</button>
       </div>
-      <span><label for="pick">会社を探す </label><select id="pick"></select></span>
-      <span><label>月額 </label><input type="number" id="pMin" step="100" min="0" placeholder="円以上"> 〜 <input type="number" id="pMax" step="100" min="0" placeholder="円以下"></span>
       <button class="chip" id="call">かけ放題込みのプランも入れる</button>
     </div>
     <div class="legend">
@@ -414,7 +417,7 @@ function drawChart(){
   if(g.lo<=bnd.hi&&g.hi>=bnd.lo){const a=x(Math.max(g.lo,bnd.lo))-16,b=x(Math.min(g.hi,bnd.hi))+16;
     h+=`<rect x="${a}" y="${M.t}" width="${b-a}" height="${H-M.b-M.t}" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 5" rx="8"/><text x="${(a+b)/2}" y="${M.t+fs+6}" text-anchor="middle" font-size="${fs-1}" font-weight="700" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">順位を比較中</text>`;}
   // 当社の線
-  ["own1","own2"].forEach(c=>{const p=own.filter(d=>d.cat===c&&inY(d)).sort((a,b)=>a.gb-b.gb);if(p.length>1)h+=`<polyline fill="none" stroke="${c==="own1"?"#f47230":"#257de0"}" stroke-width="3" opacity=".55" points="${p.map(d=>x(d.gb)+","+y(d.price)).join(" ")}"/>`;});
+  if(S.band==="all")["own1","own2"].forEach(c=>{const p=own.filter(d=>d.cat===c&&inY(d)).sort((a,b)=>a.gb-b.gb);if(p.length>1)h+=`<polyline fill="none" stroke="${c==="own1"?"#f47230":"#257de0"}" stroke-width="3" opacity=".55" points="${p.map(d=>x(d.gb)+","+y(d.price)).join(" ")}"/>`;});
   // 他社の点（重なりは横にずらす）
   PTS=[];const R=narrow?8:7.5,slot={};
   oth.filter(inY).sort((a,b)=>a.price-b.price).forEach(d=>{
@@ -427,19 +430,22 @@ function drawChart(){
   });
   // 当社の点とラベル
   const placed=[];const hit=(a,b)=>a.x1<b.x2&&a.x2>b.x1&&a.y1<b.y2&&a.y2>b.y1;
-  const label=(cx,cy,txt,color,up,size)=>{const w=txt.length*size*0.78+8;
+  const label=(cx,cy,txt,color,up,size,sub)=>{const w=txt.length*size*0.78+8+(sub?sub.length*(size-3)*0.7+6:0);
     const opts=up?[[1,-1],[-1,-1],[1,1],[-1,1]]:[[1,1],[-1,1],[1,-1],[-1,-1]];let pk=null;
-    for(const [sx,sy] of opts){const tx=cx+sx*16,ty=cy+(sy<0?-14:size+12);const bx={x1:sx>0?tx:tx-w,x2:sx>0?tx+w:tx,y1:ty-size,y2:ty+4};
-      if(bx.x1<M.l-10||bx.x2>W-2||bx.y1<M.t-28)continue;if(!placed.some(q=>hit(bx,q))){pk={tx,ty,sx,bx};break;}if(!pk)pk={tx,ty,sx,bx};}
+    let bs=1e9;
+    for(const far of (narrow?[0,1]:[0,1,2]))for(const [sx,sy] of opts){const tx=cx+sx*16,ty=cy+(sy<0?-14-far*(size+6):size+12+far*(size+6));const bx={x1:sx>0?tx:tx-w,x2:sx>0?tx+w:tx,y1:ty-size,y2:ty+4};
+      if(bx.x1<M.l-10||bx.x2>W-2||bx.y1<M.t-28||bx.y2>H-M.b)continue;
+      const sc=(placed.some(q=>hit(bx,q))?1000:0)+PTS.filter(q=>q.cx>bx.x1-R&&q.cx<bx.x2+R&&q.cy>bx.y1-R&&q.cy<bx.y2+R).length*10+far*4+opts.findIndex(o=>o[0]===sx&&o[1]===sy);
+      if(sc<bs){bs=sc;pk={tx,ty,sx,bx};}}
     if(!pk)return;placed.push(pk.bx);
-    h+=`<text x="${pk.tx}" y="${pk.ty}" text-anchor="${pk.sx>0?"start":"end"}" font-size="${size}" font-weight="800" fill="${color}" stroke="#fff" stroke-width="5" paint-order="stroke">${txt}</text>`;};
+    h+=`<text x="${pk.tx}" y="${pk.ty}" text-anchor="${pk.sx>0?"start":"end"}" font-size="${size}" font-weight="800" fill="${color}" stroke="#fff" stroke-width="5" paint-order="stroke">${txt}${sub?`<tspan dx="6" font-size="${size-3}" fill="#222">${sub}</tspan>`:""}</text>`;};
   const OR=narrow?15:14;
   own.filter(inY).forEach(d=>{const cx=x(d.gb),cy=y(d.price);placed.push({x1:cx-OR,x2:cx+OR,y1:cy-OR,y2:cy+OR});});
   own.filter(inY).forEach(d=>{const cx=x(d.gb),cy=y(d.price),c=d.cat==="own1"?"#f47230":"#257de0";
     h+=d.cat==="own1"?`<circle cx="${cx}" cy="${cy}" r="${OR}" fill="${c}" stroke="#fff" stroke-width="3"/>`
       :`<rect x="${cx-OR*0.85}" y="${cy-OR*0.85}" width="${OR*1.7}" height="${OR*1.7}" fill="${c}" stroke="#fff" stroke-width="3" transform="rotate(45 ${cx} ${cy})"/>`;
     PTS.push({d,cx,cy});
-    label(cx,cy,`${d.cat==="own1"?"通常":"破格"} ${yen(d.price)}`,c,d.cat==="own1",fs+3);});
+    label(cx,cy,`${d.cat==="own1"?"通常":"破格"} ${yen(d.price)}`,c,d.cat==="own1",fs+3,(r=>r.rank+"位／"+r.of)(rankOf(d)));});
   if(S.pick)PTS.filter(p=>p.d.co===S.pick).forEach(p=>label(p.cx,p.cy,`${p.d.gb}GB ${yen(p.d.price)}`,"#111",false,fs));
   svg.innerHTML=h;GEO={W};
   const nOth=oth.filter(inY).length;
@@ -494,11 +500,9 @@ function render(){
   $("#call").classList.toggle("on",S.call);$("#lgCall").style.display=S.call?"":"none";
   $("#lgPick").style.display=S.pick?"":"none";$("#lgPickName").textContent=S.pick;
 }
-$("#pick").innerHTML=`<option value="">（選ばない）</option>`+[...new Set(ALL.filter(d=>!d.own).map(d=>d.co))].map(c=>`<option>${c}</option>`).join("");
-$("#pick").onchange=e=>{S.pick=e.target.value;render();};
 document.querySelectorAll("#bandChips .chip").forEach(b=>b.onclick=()=>{S.band=b.dataset.band;render();});
 $("#call").onclick=()=>{S.call=!S.call;render();};
-$("#pMin").oninput=e=>{S.pMin=e.target.value;render();};$("#pMax").oninput=e=>{S.pMax=e.target.value;render();};
+
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(drawChart,150);});
 $("#asof").textContent="音声通話つきSIMの、割引なしの月額（税込）。料金の確認日: "+ASOF;
 $("#notes").innerHTML=[
