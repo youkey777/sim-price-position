@@ -145,7 +145,7 @@ a{color:#1757ac}
 </div>
 
 <script>
-const ASOF = "当社と大手キャリア系など6社は2026年12月3日、ほかの17社は11月30日";
+const ASOF = "2026年12月3〜4日（17社は11月30日）";
 const SRC = {
  "センターモバイル":"https://centermobile.co.jp/about-sim/",
  "イオンモバイル":"https://aeonmobile.jp/pdf/plans_all.pdf",
@@ -169,7 +169,20 @@ const SRC = {
  "LINEMO":"https://www.linemo.jp/plan/",
  "UQ mobile":"https://www.uqwimax.jp/mobile/plan/tokutoku2/",
  "Y!mobile":"https://www.ymobile.jp/plan/smartphone/",
- "楽天モバイル":"https://network.mobile.rakuten.co.jp/fee/saikyo-plan/"
+ "楽天モバイル":"https://network.mobile.rakuten.co.jp/fee/saikyo-plan/",
+ "ANAモバイル":"https://www.ana.co.jp/ja/jp/amc/ana-mobile/plans/",
+ "U-NEXT MOBILE":"https://mobile.unext.jp/plan/",
+ "ピカラモバイル":"https://www.pikara.jp/mobile/price/",
+ "ASAHIネット":"https://asahi-net.jp/service/mobile/lte/",
+ "ドコモ mini2":"https://www.docomo.ne.jp/charge/docomo_mini2/",
+ "BIC SIM":"https://www.biccamera.com/bc/c/service/sim/bicsim/index.jsp",
+ "JALモバイル":"https://www.jalmilelife.jal.co.jp/mobile/price/",
+ "エキサイトモバイル":"https://bb.excite.co.jp/exmb/sim/",
+ "LinksMate":"https://linksmate.jp/plan/",
+ "ロケットモバイル":"https://rokemoba.co.jp/personal-sim",
+ "b-mobile":"https://www.bmobile.ne.jp/jfsimx/plan_voice.html",
+ "メルカリモバイル":"https://mobile.mercari.com/",
+ "カブアンドモバイル":"https://kabuand.com/mobile/plan"
 };
 const HK = "昼12〜13時は最大256kbps、夕方17〜19時は最大512kbpsに制限（ほかの時間は制限なし）";
 const RAW = [
@@ -196,7 +209,7 @@ const RAW = [
  ...[[1,1408],[5,1958],[10,2508],[20,3058],[50,3828]].map(a=>["J:COM MOBILE","mvno","Aプラン",a[0],a[1],0,""]),
  ["日本通信SIM","mvno","合理的シンプル290",1,290,0,"使った分だけ追加（1GB 220円）"],
  ["日本通信SIM","mvno","合理的みんなのプラン",20,1390,1,"5分かけ放題か月70分の無料通話が込み"],
- ["日本通信SIM","mvno","合理的50GBプラン",50,2178,0,""],
+ ["日本通信SIM","mvno","合理的50GBプラン",50,2178,1,"5分かけ放題か月70分の無料通話が込み"],
  ...[[1,1078],[3,1320],[6,1870],[12,3740],[20,5720],[30,8195]].map(a=>["BIGLOBEモバイル","mvno","音声SIM",a[0],a[1],0,""]),
  ...[[5,990],[10,1540],[20,1980],[40,2970],[60,3960]].map(a=>["LIBMO","mvno","超なっとくプラン",a[0],a[1],0,""]),
  ...[[1,715],[3,968],[5,1111],[10,1518],[20,2178],[30,3058],[50,3828],[100,9328]].map(a=>["X-mobile","mvno","グリーンプラン",a[0],a[1],0,""]),
@@ -223,6 +236,86 @@ const RAW = [
  ["Y!mobile","carrier","シンプル3 L",35,5478,0,"家族割・おうち割・カード割を入れる前の金額"],
  ["楽天モバイル","carrier","Rakuten最強プラン（3GBまでの月）",3,1078,0,"段階制。20GBを超えた月は無制限で3,278円"],
  ["楽天モバイル","carrier","Rakuten最強プラン（3GB超〜20GB）",20,2178,0,"段階制。20GBを超えた月は無制限で3,278円"],
+ ["ANAモバイル","mvno","音声+データ",3,950,0,""],
+ ["ANAモバイル","mvno","音声+データ",5,1150,0,""],
+ ["ANAモバイル","mvno","音声+データ",7,1400,0,""],
+ ["ANAモバイル","mvno","音声+データ",10,1650,0,""],
+ ["ANAモバイル","mvno","音声+データ",15,1950,0,""],
+ ["ANAモバイル","mvno","音声+データ",20,2150,0,""],
+ ["ANAモバイル","mvno","音声+データ",25,2350,0,""],
+ ["ANAモバイル","mvno","音声+データ",30,2650,0,""],
+ ["ANAモバイル","mvno","音声+データ",35,2850,0,""],
+ ["ANAモバイル","mvno","音声+データ",40,3250,0,""],
+ ["ANAモバイル","mvno","音声+データ",45,3650,0,""],
+ ["ANAモバイル","mvno","音声+データ",50,4100,0,""],
+ ["ANAモバイル","mvno","音声+データ",55,4600,0,""],
+ ["ANAモバイル","mvno","音声+データ",60,4900,0,""],
+ ["ANAモバイル","mvno","音声+データ",70,5400,0,""],
+ ["ANAモバイル","mvno","音声+データ",80,5900,0,""],
+ ["ANAモバイル","mvno","音声+データ",90,6400,0,""],
+ ["ANAモバイル","mvno","音声+データ",100,6900,0,""],
+ ["U-NEXT MOBILE","mvno","ワンプラン",30,1800,0,"ギガ増量の特典で30GB（終わる日は未定）。eSIMだけ"],
+ ["ピカラモバイル","mvno","音声＆データ",3,1430,0,"四国電力系"],
+ ["ピカラモバイル","mvno","音声＆データ",6,1760,0,"四国電力系"],
+ ["ピカラモバイル","mvno","音声＆データ",10,2090,0,"四国電力系"],
+ ["ピカラモバイル","mvno","音声＆データ",20,2530,0,"四国電力系"],
+ ["ピカラモバイル","mvno","音声＆データ",30,2970,0,"四国電力系"],
+ ["ASAHIネット","mvno","ANSIM 通話SIM",3,1760,0,""],
+ ["ASAHIネット","mvno","ANSIM 通話SIM",7,2948,0,""],
+ ["ASAHIネット","mvno","ANSIM 通話SIM",20,5500,0,""],
+ ["ASAHIネット","mvno","ANSIM 通話SIM",50,12320,0,""],
+ ["ドコモ mini2","carrier","ドコモ mini2",6,3278,0,"段階制。家族割・カード割を入れる前の金額。2026年12月開始"],
+ ["ドコモ mini2","carrier","ドコモ mini2",12,4598,0,"段階制。家族割・カード割を入れる前の金額。2026年12月開始"],
+ ["BIC SIM","mvno","ギガプラン",5,950,0,"中身はIIJmio"],
+ ["BIC SIM","mvno","ギガプラン",10,1400,0,"中身はIIJmio"],
+ ["BIC SIM","mvno","ギガプラン",15,1600,0,"中身はIIJmio"],
+ ["BIC SIM","mvno","ギガプラン",25,2000,0,"中身はIIJmio"],
+ ["BIC SIM","mvno","ギガプラン",35,2400,0,"中身はIIJmio"],
+ ["BIC SIM","mvno","ギガプラン",45,3300,0,"中身はIIJmio"],
+ ["BIC SIM","mvno","ギガプラン",55,3900,0,"中身はIIJmio"],
+ ["JALモバイル","mvno","IIJmioタイプ",5,950,0,"中身はIIJmio"],
+ ["JALモバイル","mvno","IIJmioタイプ",10,1400,0,"中身はIIJmio"],
+ ["JALモバイル","mvno","IIJmioタイプ",15,1600,0,"中身はIIJmio"],
+ ["JALモバイル","mvno","IIJmioタイプ",25,2000,0,"中身はIIJmio"],
+ ["JALモバイル","mvno","IIJmioタイプ",35,2400,0,"中身はIIJmio"],
+ ["JALモバイル","mvno","IIJmioタイプ",45,3300,0,"中身はIIJmio"],
+ ["JALモバイル","mvno","IIJmioタイプ",55,3900,0,"中身はIIJmio"],
+ ["JALモバイル","mvno","ahamoタイプ",40,3135,1,"5分以内の通話無料が込み。段階制"],
+ ["JALモバイル","mvno","ahamoタイプ",60,4125,1,"5分以内の通話無料が込み。段階制"],
+ ["エキサイトモバイル","mvno","Fit（段階制）",3,690,0,"使った量で金額が決まる段階制"],
+ ["エキサイトモバイル","mvno","Fit（段階制）",7,1190,0,"使った量で金額が決まる段階制"],
+ ["エキサイトモバイル","mvno","Fit（段階制）",12,1890,0,"使った量で金額が決まる段階制"],
+ ["エキサイトモバイル","mvno","Fit（段階制）",17,2750,0,"使った量で金額が決まる段階制"],
+ ["エキサイトモバイル","mvno","Fit（段階制）",25,2990,0,"使った量で金額が決まる段階制"],
+ ["エキサイトモバイル","mvno","Flat（定額）",5,1210,0,""],
+ ["エキサイトモバイル","mvno","Flat（定額）",14,1650,0,""],
+ ["エキサイトモバイル","mvno","Flat（定額）",30,1980,0,""],
+ ["エキサイトモバイル","mvno","Flat（定額）",40,2970,0,""],
+ ["エキサイトモバイル","mvno","Flat（定額）",50,4400,0,""],
+ ["LinksMate","mvno","音声+データ",5,1210,0,"公式で金額を確かめられた容量だけ載せています"],
+ ["LinksMate","mvno","音声+データ",15,1870,0,"公式で金額を確かめられた容量だけ載せています"],
+ ["LinksMate","mvno","音声+データ",18,2090,0,"公式で金額を確かめられた容量だけ載せています"],
+ ["LinksMate","mvno","音声+データ",30,2970,0,"公式で金額を確かめられた容量だけ載せています"],
+ ["ロケットモバイル","mvno","通話プラン（ドコモ・au回線）",3,985,0,""],
+ ["ロケットモバイル","mvno","通話プラン（ドコモ・au回線）",5,1430,0,""],
+ ["ロケットモバイル","mvno","通話プラン（ドコモ・au回線）",7,1980,0,""],
+ ["ロケットモバイル","mvno","通話プラン（ドコモ・au回線）",20,4400,0,""],
+ ["b-mobile","mvno","990ジャストフィットSIM X",3,1529,1,"5分以内の通話無料が込み。1GBごとに220円上がる段階制"],
+ ["b-mobile","mvno","990ジャストフィットSIM X",5,1969,1,"5分以内の通話無料が込み。1GBごとに220円上がる段階制"],
+ ["b-mobile","mvno","990ジャストフィットSIM X",10,3069,1,"5分以内の通話無料が込み。1GBごとに220円上がる段階制"],
+ ["b-mobile","mvno","990ジャストフィットSIM X",15,4169,1,"5分以内の通話無料が込み。1GBごとに220円上がる段階制"],
+ ["b-mobile","mvno","990ジャストフィットSIM X",20,5269,1,"5分以内の通話無料が込み。1GBごとに220円上がる段階制"],
+ ["b-mobile","mvno","990ジャストフィットSIM X",30,7469,1,"5分以内の通話無料が込み。1GBごとに220円上がる段階制"],
+ ["メルカリモバイル","mvno","音声SIM",4,990,0,""],
+ ["メルカリモバイル","mvno","音声SIM",10,1730,0,""],
+ ["メルカリモバイル","mvno","音声SIM",20,2390,0,""],
+ ["メルカリモバイル","mvno","音声SIM",40,3700,0,""],
+ ["カブアンドモバイル","mvno","KABU＆モバイル",3,1078,0,"株引換券つき"],
+ ["カブアンドモバイル","mvno","KABU＆モバイル",5,1298,0,"株引換券つき"],
+ ["カブアンドモバイル","mvno","KABU＆モバイル",10,1738,0,"株引換券つき"],
+ ["カブアンドモバイル","mvno","KABU＆モバイル",20,2178,0,"株引換券つき"],
+ ["カブアンドモバイル","mvno","KABU＆モバイル",50,3828,0,"株引換券つき"],
+ ["カブアンドモバイル","mvno","KABU＆モバイル",100,5478,0,"株引換券つき"],
 ];
 
 const ALL = RAW.filter(r=>r[3]>=3&&r[3]<=100&&r[0]!=="だれでもモバイル")
@@ -271,9 +364,11 @@ function drawBars(){
   const max=Math.max(...rows.map(x=>x.d.price));
   $("#bars").innerHTML=`<div class="barhead">${g.lo}〜${g.hi}GBで、各社のいちばん安いプラン（他社${r.oth.length}社）と当社の2プランを安い順に</div>`+rows.map(x=>{const d=x.d;
     const cls=d.own?(d.cat==="own1"?"o1":"o2"):(d.co===S.pick?"pick":(d.call?"call":(d.cat==="carrier"?"car":"")));
-    const w=d.price/max*82;
+    const cap=Math.min(max,6500),w=Math.min(d.price,cap)/cap*82;
     return `<div class="bar ${cls}"><span class="rkno">${x.rank}</span><span class="co">${d.own?ownName(d):d.co}</span><span class="g">${d.gb}GB</span><span class="track"><span class="fill" style="width:${w}%"></span><span class="val" style="left:${w}%">${yen(d.price)}${d.call?` <span class="kk">${callLabel(d)}</span>`:""}</span></span></div>`;
   }).join("");
+  document.querySelectorAll("#bars .track").forEach(t=>{const v=t.querySelector(".val");
+    if(v.getBoundingClientRect().right>t.getBoundingClientRect().right){v.style.left="auto";v.style.right="0";v.style.background="rgba(255,255,255,.88)";v.style.borderRadius="4px";v.style.paddingRight="4px";}});
 }
 
 // ---- 分布図 ----
@@ -398,6 +493,8 @@ $("#notes").innerHTML=[
  "かけ放題（5分・10分など）が月額に入っていて外せないプラン（ahamo、日本通信SIMの20GB、HISモバイルの20GB・30GB など）も入れて比べています。黄色の「📞◯分かけ放題つき」が目印です。「かけ放題込みのプランも入れる」を押すと外せます。",
  "一覧の10GBと15GBの枠には、当社の12GBプランも入れています（12GBちょうどのプランを持つ会社がほとんど無いため）。",
  "載せているのは3GB〜100GBです。家族割・光回線とのセット割・キャンペーン・ポイント還元は入れていません。",
+ "載せている会社は、当社と他社"+(new Set(ALL.filter(d=>!d.own).map(d=>d.co)).size)+"社です。個人が今申し込める音声つきの格安SIMと、大手キャリアのサブブランドを一覧サイト9つで洗い出し、公式ページで料金を確かめられた会社を全部入れています。日本の格安SIMは小さな会社まで入れると数百あり、全部ではありません。",
+ "新しく申し込めないので外したもの: OCNモバイルONE、irumo、ドコモ mini（後継のドコモ mini2を掲載）、hi-ho、U-mobile、NYCOMO。容量のプランが無いので外したもの: TONEモバイル。公式ページで料金を確かめられず外したもの: スマモバ、LPモバイル、ワイヤレスゲート、ヤマダニューモバイル、GMOとくとくBB、各地のケーブルテレビのスマホ など。",
  "載せていないもの: データ専用SIM／かけ放題を売りにしたセットプラン／速度だけ決まっている使い放題／ギガ数に上限のないプラン／審査なしで契約できる特殊なSIM（だれでもモバイル）。",
  "ahamo・LINEMO・楽天モバイル・UQ mobile の一部は、使った量で金額が変わります。その段の上限のギガ数で載せています。",
  "当社の破格プラン20GBは2,134円で載せています（公式の料金ページの値。破格プランの紹介ページだけ2,124円と書かれています）。",
