@@ -77,7 +77,9 @@ input[type=number]{width:92px}
 .row{display:grid;grid-template-columns:1fr auto;gap:6px;padding:3px 4px;font-size:14px;border-top:1px solid #f0f0f0;align-items:baseline}
 .row .no{color:var(--ink2);font-size:12px;text-align:right}
 .row .p{font-variant-numeric:tabular-nums;font-weight:600}
-.row .t{font-size:11px;color:var(--ink2);margin-left:4px}
+.kk{display:inline-block;font-size:11px;font-weight:700;color:#7a4b00;background:#ffe08a;border-radius:4px;padding:0 5px;margin-left:5px;white-space:nowrap}
+.row.call{font-weight:700}
+.row .rnk{font-size:12px;margin-left:8px;background:rgba(255,255,255,.25);border-radius:4px;padding:0 5px;white-space:nowrap}
 .row.o1{background:var(--own1);color:#fff;font-weight:800;border-radius:6px;border-top:0}
 .row.o2{background:var(--own2);color:#fff;font-weight:800;border-radius:6px;border-top:0}
 .row.o1 .no,.row.o2 .no,.row.o1 .t,.row.o2 .t{color:#fff}
@@ -125,7 +127,7 @@ a{color:#1757ac}
       <span><i class="dia" style="background:var(--own2)"></i>当社 破格プラン</span>
       <span><i class="dot" style="background:var(--oth)"></i>格安SIM</span>
       <span><i class="dot" style="background:var(--car)"></i>大手キャリア系</span>
-      <span id="lgCall" style="display:none"><i class="dot" style="background:#fff;border:2px solid #888"></i>かけ放題込み</span>
+      <span id="lgCall" style="display:none"><i class="dot" style="background:#fff;border:2px solid #888"></i>かけ放題つき</span>
       <span id="lgPick" style="display:none"><i class="dot" style="background:#111"></i><span id="lgPickName"></span></span>
     </div>
     <div class="chartbox" id="chartbox"><svg id="chart"></svg><div id="tip"></div></div>
@@ -133,7 +135,7 @@ a{color:#1757ac}
   </div>
 
   <div class="panel">
-    <h2>ギガ数ごとの一覧<small>安い順</small></h2>
+    <h2>ギガ数ごとの一覧<small>安い順。<span class="kk" style="margin:0">📞◯分かけ放題つき</span> は、その通話が月額に入っているプラン</small></h2>
     <div id="list"></div>
   </div>
 
@@ -193,7 +195,7 @@ const RAW = [
  ["y.u mobile","mvno","シングル U-NEXT",25,3490,0,"動画サービスU-NEXTの月額込み"],
  ...[[1,1408],[5,1958],[10,2508],[20,3058],[50,3828]].map(a=>["J:COM MOBILE","mvno","Aプラン",a[0],a[1],0,""]),
  ["日本通信SIM","mvno","合理的シンプル290",1,290,0,"使った分だけ追加（1GB 220円）"],
- ["日本通信SIM","mvno","合理的みんなのプラン",20,1390,1,"月70分の無料通話か5分かけ放題が込み"],
+ ["日本通信SIM","mvno","合理的みんなのプラン",20,1390,1,"5分かけ放題か月70分の無料通話が込み"],
  ["日本通信SIM","mvno","合理的50GBプラン",50,2178,0,""],
  ...[[1,1078],[3,1320],[6,1870],[12,3740],[20,5720],[30,8195]].map(a=>["BIGLOBEモバイル","mvno","音声SIM",a[0],a[1],0,""]),
  ...[[5,990],[10,1540],[20,1980],[40,2970],[60,3960]].map(a=>["LIBMO","mvno","超なっとくプラン",a[0],a[1],0,""]),
@@ -232,7 +234,8 @@ const yen = n=>n.toLocaleString("ja-JP")+"円";
 const $ = s=>document.querySelector(s);
 const bandOf = g=>g<=5?"s":g<=20?"m":"l";
 const BAND = {s:{name:"小容量",rng:"3〜5GB",lo:3,hi:5},m:{name:"中容量",rng:"6〜20GB",lo:6,hi:20},l:{name:"大容量",rng:"21〜100GB",lo:21,hi:100}};
-const S = {grp:2,band:"all",pick:"",pMin:"",pMax:"",call:false};
+const S = {grp:2,band:"all",pick:"",pMin:"",pMax:"",call:true};
+const callLabel = d=>{const m=d.note.match(/(\d+)分/);return "📞"+(m?m[1]+"分":"")+"かけ放題つき";};
 const num = v=>v===""?null:Number(v);
 const ownName = d=>d.cat==="own1"?"当社 通常":"当社 破格";
 
@@ -269,7 +272,7 @@ function drawBars(){
   $("#bars").innerHTML=`<div class="barhead">${g.lo}〜${g.hi}GBで、各社のいちばん安いプラン（他社${r.oth.length}社）と当社の2プランを安い順に</div>`+rows.map(x=>{const d=x.d;
     const cls=d.own?(d.cat==="own1"?"o1":"o2"):(d.co===S.pick?"pick":(d.call?"call":(d.cat==="carrier"?"car":"")));
     const w=d.price/max*82;
-    return `<div class="bar ${cls}"><span class="rkno">${x.rank}</span><span class="co">${d.own?ownName(d):d.co}</span><span class="g">${d.gb}GB</span><span class="track"><span class="fill" style="width:${w}%"></span><span class="val" style="left:${w}%">${yen(d.price)}${d.call?' <small style="color:#6b6b6b">かけ放題込み</small>':""}</span></span></div>`;
+    return `<div class="bar ${cls}"><span class="rkno">${x.rank}</span><span class="co">${d.own?ownName(d):d.co}</span><span class="g">${d.gb}GB</span><span class="track"><span class="fill" style="width:${w}%"></span><span class="val" style="left:${w}%">${yen(d.price)}${d.call?` <span class="kk">${callLabel(d)}</span>`:""}</span></span></div>`;
   }).join("");
 }
 
@@ -365,9 +368,11 @@ function drawList(){
     const inb=rows.filter(d=>bandOf(d.gb)===k);if(!inb.length)return;
     h+=`<div class="band ${k}"><h3>${BAND[k].name}　${BAND[k].rng}</h3><div class="gbgrid">`;
     [...new Set(inb.map(d=>d.gb))].sort((a,b)=>a-b).forEach(gb=>{
-      const rs=inb.filter(d=>d.gb===gb).sort((a,b)=>a.price-b.price||(a.own?-1:1));
-      h+=`<div class="gbcard${rs.some(d=>d.own)?" hasown":""}"><h4>${gb}GB<small>${rs.length}プラン</small></h4>`+
-        rs.map((d,i)=>`<div class="row ${d.own?(d.cat==="own1"?"o1":"o2"):(d.co===S.pick?"pick":"")}"><span>${d.own?ownName(d):d.co}${d.call?'<span class="t">かけ放題込み</span>':""}</span><span class="p">${yen(d.price)}</span></div>`).join("")+`</div>`;
+      // 当社の12GBは、近い10GBと15GBの枠にも入れて比べる
+      const guest=(gb===10||gb===15)?ownsVis().filter(d=>d.gb===12).map(d=>({...d,guest:true})):[];
+      const rs=[...inb.filter(d=>d.gb===gb),...guest].sort((a,b)=>a.price-b.price||(a.own?-1:1));
+      h+=`<div class="gbcard${rs.some(d=>d.own)?" hasown":""}"><h4>${gb}GB<small>${rs.length}プラン${guest.length?"（当社の12GBも入れて比較）":""}</small></h4>`+
+        rs.map((d,i)=>`<div class="row ${d.own?(d.cat==="own1"?"o1":"o2"):(d.co===S.pick?"pick":"")}${d.call?" call":""}"><span>${d.own?ownName(d)+(d.guest?" 12GB":"")+`<span class="rnk">${i+1}位／${rs.length}</span>`:d.co}${d.call?`<span class="kk">${callLabel(d)}</span>`:""}</span><span class="p">${yen(d.price)}</span></div>`).join("")+`</div>`;
     });
     h+=`</div></div>`;
   });
@@ -390,7 +395,8 @@ $("#asof").textContent="音声通話つきSIMの、割引なしの月額（税�
 $("#notes").innerHTML=[
  "順位は、当社のギガ数に近い範囲（3〜5GB／10〜15GB／20〜30GB／40〜60GB）で、他社は各社のいちばん安いプランを1つずつ選び、当社の通常・破格の2プランと合わせて安い順に並べたものです。「5位／18」は、その18プランの中の5番目という意味です。",
  "当社の破格プランは、"+HK+"。",
- "かけ放題が月額に入っていて外せないプラン（ahamo、HISモバイルの20GB・30GB など）は、最初は外しています。「かけ放題込みのプランも入れる」で入ります。",
+ "かけ放題（5分・10分など）が月額に入っていて外せないプラン（ahamo、日本通信SIMの20GB、HISモバイルの20GB・30GB など）も入れて比べています。黄色の「📞◯分かけ放題つき」が目印です。「かけ放題込みのプランも入れる」を押すと外せます。",
+ "一覧の10GBと15GBの枠には、当社の12GBプランも入れています（12GBちょうどのプランを持つ会社がほとんど無いため）。",
  "載せているのは3GB〜100GBです。家族割・光回線とのセット割・キャンペーン・ポイント還元は入れていません。",
  "載せていないもの: データ専用SIM／かけ放題を売りにしたセットプラン／速度だけ決まっている使い放題／ギガ数に上限のないプラン／審査なしで契約できる特殊なSIM（だれでもモバイル）。",
  "ahamo・LINEMO・楽天モバイル・UQ mobile の一部は、使った量で金額が変わります。その段の上限のギガ数で載せています。",
