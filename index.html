@@ -83,6 +83,13 @@ input[type=number]{width:92px}
 .row.o1{background:var(--own1);color:#fff;font-weight:800;border-radius:6px;border-top:0}
 .row.o2{background:var(--own2);color:#fff;font-weight:800;border-radius:6px;border-top:0}
 .row.o1 .no,.row.o2 .no,.row.o1 .t,.row.o2 .t{color:#fff}
+.row.o1.guest{background:#fde0cf;color:#8a3200}.row.o2.guest{background:#d6e8fc;color:#0d3f80}
+.row.guest .rnk{background:rgba(255,255,255,.7)}
+.bar .g.lt,.barhead .g.lt{color:#fff;background:#257de0;border-radius:4px;padding:0 5px;font-weight:700}
+.bar .g.gt,.barhead .g.gt{color:#fff;background:#d5352f;border-radius:4px;padding:0 5px;font-weight:700}
+.bar .g.eq{color:#111;font-weight:800}
+.bar .g.lt,.bar .g.gt,.bar .g.eq{text-align:center}
+#tip .rkt{font-size:14px;margin-top:2px}#tip .rkt b{font-size:17px;color:#d5352f}
 .row.pick{background:#111;color:#fff;border-radius:6px}.row.pick .no,.row.pick .t{color:#fff}
 details{font-size:13px;color:var(--ink2)}
 details summary{cursor:pointer;font-size:14px;color:var(--ink)}
@@ -104,7 +111,7 @@ a{color:#1757ac}
   <p class="asof" id="asof"></p>
 
   <div class="panel">
-    <h2>当社は何位？<small>近いギガ数どうしで、安い順に並べた順位（押すと切り替え）</small></h2>
+    <h2>当社は何位？<small>同じギガ数のプランを安い順に並べた順位（押すと切り替え）</small></h2>
     <div class="tabs" id="tabs"></div>
     <div class="bars" id="bars"></div>
   </div>
@@ -322,7 +329,8 @@ const ALL = RAW.filter(r=>r[3]>=3&&r[3]<=100&&r[0]!=="だれでもモバイル")
   .map((r,i)=>({id:i,co:r[0],cat:r[1],plan:r[2],gb:r[3],price:r[4],call:!!r[5],note:r[6],own:r[1].startsWith("own")}));
 const OWN = ALL.filter(d=>d.own);
 // 順位を比べる範囲（当社のギガ数の前後）
-const GROUPS = [{gb:3,lo:3,hi:5},{gb:12,lo:10,hi:15},{gb:20,lo:20,hi:30},{gb:50,lo:40,hi:60}];
+const GROUPS = [{gb:3,lo:3,hi:3},{gb:12,lo:10,hi:15},{gb:20,lo:20,hi:20},{gb:50,lo:50,hi:50}];
+const rngTxt = g=>g.lo===g.hi?g.gb+"GBだけで比較":g.lo+"〜"+g.hi+"GBで比較";
 const yen = n=>n.toLocaleString("ja-JP")+"円";
 const $ = s=>document.querySelector(s);
 const bandOf = g=>g<=5?"s":g<=20?"m":"l";
@@ -339,9 +347,7 @@ function ownsVis(){const a=num(S.pMin),b=num(S.pMax);return OWN.filter(d=>(a===n
 
 // ---- 順位 ----
 function ranking(g){
-  const best={};
-  ALL.filter(d=>!d.own&&(S.call||!d.call)&&d.gb>=g.lo&&d.gb<=g.hi).forEach(d=>{if(!best[d.co]||d.price<best[d.co].price)best[d.co]=d;});
-  const oth=Object.values(best);
+  const oth=ALL.filter(d=>!d.own&&(S.call||!d.call)&&d.gb>=g.lo&&d.gb<=g.hi);
   const mine=OWN.filter(d=>d.gb===g.gb);
   const rows=[...oth,...mine].sort((a,b)=>a.price-b.price||(a.own?-1:1));
   const owns=mine.map(o=>({o,rank:rows.indexOf(o)+1,of:rows.length}));
@@ -352,7 +358,7 @@ function drawTabs(){
   GROUPS.forEach((g,i)=>{
     const r=ranking(g),b=document.createElement("button");
     b.className="tab"+(S.grp===i?" sel":"");
-    b.innerHTML=`<div><span class="gb">${g.gb}GB</span><span class="rng">${g.lo}〜${g.hi}GBで比較</span></div>`+
+    b.innerHTML=`<div><span class="gb">${g.gb}GB</span><span class="rng">${rngTxt(g)}</span></div>`+
       r.owns.slice().sort((x,y)=>x.o.price-y.o.price).map(x=>`<div class="ln"><span class="nm ${x.o.cat}">${x.o.cat==="own1"?"通常":"破格"}</span><span class="pr">${yen(x.o.price)}</span><span class="rk ${x.o.cat}">${x.rank}<small>位／${x.of}</small></span></div>`).join("");
     b.onclick=()=>{S.grp=i;render();};
     $("#tabs").appendChild(b);
@@ -362,10 +368,11 @@ function drawBars(){
   const g=GROUPS[S.grp],r=ranking(g);
   const rows=r.rows.map((d,i)=>({d,rank:i+1}));
   const max=Math.max(...rows.map(x=>x.d.price));
-  $("#bars").innerHTML=`<div class="barhead">${g.lo}〜${g.hi}GBで、各社のいちばん安いプラン（他社${r.oth.length}社）と当社の2プランを安い順に</div>`+rows.map(x=>{const d=x.d;
-    const cls=d.own?(d.cat==="own1"?"o1":"o2"):(d.co===S.pick?"pick":(d.call?"call":(d.cat==="carrier"?"car":"")));
+  $("#bars").innerHTML=`<div class="barhead">${g.lo===g.hi?g.gb+"GBのプランだけ":g.lo+"〜"+g.hi+"GBのプラン"}（他社${r.oth.length}プラン）と当社の2プランを安い順に${g.lo===g.hi?"":`　<span class="g lt">青</span>＝当社の12GBより少ない　<span class="g gt">赤</span>＝12GBより多い`}</div>`+rows.map(x=>{const d=x.d;
+    const cls=d.own?(d.cat==="own1"?"o1":"o2"):(d.co===S.pick?"pick":(d.call?"call":""));
+    const gc=g.lo===g.hi?"":(d.gb<g.gb?" lt":d.gb>g.gb?" gt":" eq");
     const cap=Math.min(max,6500),w=Math.min(d.price,cap)/cap*82;
-    return `<div class="bar ${cls}"><span class="rkno">${x.rank}</span><span class="co">${d.own?ownName(d):d.co}</span><span class="g">${d.gb}GB</span><span class="track"><span class="fill" style="width:${w}%"></span><span class="val" style="left:${w}%">${yen(d.price)}${d.call?` <span class="kk">${callLabel(d)}</span>`:""}</span></span></div>`;
+    return `<div class="bar ${cls}"><span class="rkno">${x.rank}</span><span class="co">${d.own?ownName(d):d.co}</span><span class="g${gc}">${d.gb}GB</span><span class="track"><span class="fill" style="width:${w}%"></span><span class="val" style="left:${w}%">${yen(d.price)}${d.call?` <span class="kk">${callLabel(d)}</span>`:""}</span></span></div>`;
   }).join("");
   document.querySelectorAll("#bars .track").forEach(t=>{const v=t.querySelector(".val");
     if(v.getBoundingClientRect().right>t.getBoundingClientRect().right){v.style.left="auto";v.style.right="0";v.style.background="rgba(255,255,255,.88)";v.style.borderRadius="4px";v.style.paddingRight="4px";}});
@@ -438,6 +445,12 @@ function drawChart(){
   const nOth=oth.filter(inY).length;
   $("#out").textContent=`灰色の点は他社の${nOth}プラン（${new Set(oth.filter(inY).map(d=>d.co)).size}社）。`+(outN?`　${cap.toLocaleString()}円を超える${outN}プランは図の外です（下の一覧にはあります）。`:"");
 }
+// 点を押したときの順位（下の一覧と同じ数え方）
+function rankOf(d){
+  if(d.own&&d.gb===12){const r=ranking(GROUPS[1]);return {label:"10〜15GBの中で",rank:r.rows.indexOf(d)+1,of:r.rows.length};}
+  const pool=[...ALL.filter(x=>!x.own&&(S.call||!x.call)&&x.gb===d.gb),...OWN.filter(x=>x.gb===d.gb||((d.gb===10||d.gb===15)&&x.gb===12))].sort((a,b)=>a.price-b.price||(a.own?-1:1));
+  return {label:"同じ"+d.gb+"GBの中で",rank:pool.indexOf(d)+1,of:pool.length};
+}
 const tip=$("#tip"),box=$("#chartbox");
 function showTip(ev){
   if(!GEO)return;const svg=$("#chart"),r=svg.getBoundingClientRect(),k=GEO.W/r.width;
@@ -445,6 +458,7 @@ function showTip(ev){
   PTS.forEach(p=>{const dd=Math.hypot(p.cx-mx,p.cy-my)-(p.d.own?6:0);if(dd<bd){bd=dd;best=p;}});
   if(!best||bd>26){tip.style.display="none";return;}
   const d=best.d;let h=`<div>${d.own?"当社（センターモバイル）":d.co}</div><div class="s">${d.plan}</div><div><b>${d.gb}GB　${yen(d.price)}</b></div>`;
+  const rk=rankOf(d);h+=`<div class="rkt">${rk.label} <b>${rk.rank}位</b>／${rk.of}プラン</div>`;
   if(d.call)h+=`<div class="s">かけ放題込み</div>`;if(d.note)h+=`<div class="s">${d.note}</div>`;
   if(!d.own)OWN.filter(o=>o.gb===d.gb).forEach(o=>{const df=d.price-o.price;h+=`<div class="s" style="color:#222">当社${o.cat==="own1"?"通常":"破格"}より ${df===0?"同額":Math.abs(df).toLocaleString()+"円"+(df<0?"安い":"高い")}</div>`;});
   tip.innerHTML=h;tip.style.display="block";
@@ -466,8 +480,8 @@ function drawList(){
       // 当社の12GBは、近い10GBと15GBの枠にも入れて比べる
       const guest=(gb===10||gb===15)?ownsVis().filter(d=>d.gb===12).map(d=>({...d,guest:true})):[];
       const rs=[...inb.filter(d=>d.gb===gb),...guest].sort((a,b)=>a.price-b.price||(a.own?-1:1));
-      h+=`<div class="gbcard${rs.some(d=>d.own)?" hasown":""}"><h4>${gb}GB<small>${rs.length}プラン${guest.length?"（当社の12GBも入れて比較）":""}</small></h4>`+
-        rs.map((d,i)=>`<div class="row ${d.own?(d.cat==="own1"?"o1":"o2"):(d.co===S.pick?"pick":"")}${d.call?" call":""}"><span>${d.own?ownName(d)+(d.guest?" 12GB":"")+`<span class="rnk">${i+1}位／${rs.length}</span>`:d.co}${d.call?`<span class="kk">${callLabel(d)}</span>`:""}</span><span class="p">${yen(d.price)}</span></div>`).join("")+`</div>`;
+      h+=`<div class="gbcard${rs.some(d=>d.own)?" hasown":""}"><h4>${gb}GB<small>${rs.length}プラン${guest.length?"（薄い色＝当社の12GBを参考に入れた行）":""}</small></h4>`+
+        rs.map((d,i)=>`<div class="row ${d.guest?"guest ":""}${d.own?(d.cat==="own1"?"o1":"o2"):(d.co===S.pick?"pick":"")}${d.call?" call":""}"><span>${d.own?ownName(d)+(d.guest?" 12GB":"")+`<span class="rnk">${i+1}位／${rs.length}</span>`:d.co}${d.call?`<span class="kk">${callLabel(d)}</span>`:""}</span><span class="p">${yen(d.price)}</span></div>`).join("")+`</div>`;
     });
     h+=`</div></div>`;
   });
@@ -488,10 +502,10 @@ $("#pMin").oninput=e=>{S.pMin=e.target.value;render();};$("#pMax").oninput=e=>{S
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(drawChart,150);});
 $("#asof").textContent="音声通話つきSIMの、割引なしの月額（税込）。料金の確認日: "+ASOF;
 $("#notes").innerHTML=[
- "順位は、当社のギガ数に近い範囲（3〜5GB／10〜15GB／20〜30GB／40〜60GB）で、他社は各社のいちばん安いプランを1つずつ選び、当社の通常・破格の2プランと合わせて安い順に並べたものです。「5位／18」は、その18プランの中の5番目という意味です。",
+ "順位は、3GB・20GB・50GBは同じギガ数のプランだけ、12GBは10〜15GBのプランで、他社の全プランと当社の通常・破格の2プランを安い順に並べたものです。「5位／18」は、その18プランの中の5番目という意味です。分布図の点を押しても同じ順位が出ます。",
  "当社の破格プランは、"+HK+"。",
  "かけ放題（5分・10分など）が月額に入っていて外せないプラン（ahamo、日本通信SIMの20GB、HISモバイルの20GB・30GB など）も入れて比べています。黄色の「📞◯分かけ放題つき」が目印です。「かけ放題込みのプランも入れる」を押すと外せます。",
- "一覧の10GBと15GBの枠には、当社の12GBプランも入れています（12GBちょうどのプランを持つ会社がほとんど無いため）。",
+ "一覧の10GBと15GBの枠には、当社の12GBプランも参考として薄い色で入れています（12GBちょうどのプランを持つ会社がほとんど無いため）。",
  "載せているのは3GB〜100GBです。家族割・光回線とのセット割・キャンペーン・ポイント還元は入れていません。",
  "載せている会社は、当社と他社"+(new Set(ALL.filter(d=>!d.own).map(d=>d.co)).size)+"社です。個人が今申し込める音声つきの格安SIMと、大手キャリアのサブブランドを一覧サイト9つで洗い出し、公式ページで料金を確かめられた会社を全部入れています。日本の格安SIMは小さな会社まで入れると数百あり、全部ではありません。",
  "新しく申し込めないので外したもの: OCNモバイルONE、irumo、ドコモ mini（後継のドコモ mini2を掲載）、hi-ho、U-mobile、NYCOMO。容量のプランが無いので外したもの: TONEモバイル。公式ページで料金を確かめられず外したもの: スマモバ、LPモバイル、ワイヤレスゲート、ヤマダニューモバイル、GMOとくとくBB、各地のケーブルテレビのスマホ など。",
