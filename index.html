@@ -57,7 +57,7 @@ th{cursor:pointer;user-select:none;font-size:12px;color:var(--ink2);white-space:
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.own td{background:#fff6ef;font-weight:700}
 tr.own2 td{background:#eef5fd;font-weight:700}
-tr.win td{background:#f3fbf8}
+tr.win td{background:#f1f1f1}
 .tablewrap{max-height:520px;overflow:auto}
 .sw{display:inline-block;width:11px;height:11px;border-radius:50%}
 .notes{font-size:12px;color:var(--ink2)}
@@ -72,12 +72,12 @@ a{color:#1757ac}
   <p class="sub">横が「毎月使えるギガ数」、縦が「月額（税込）」。<b>右下にあるほど、ギガが多くて安い＝お得</b>です。社内・商談用（外部公開なし）。<span id="asof"></span></p>
 
   <div class="panel">
-    <h2>当社のプラン（押すと、そのプランより「ギガが同じか多くて、安い」他社プランに色が付きます）</h2>
+    <h2>当社のプラン（押すと、そのプランより「ギガが同じか多くて、月額が同じか安い」他社プランに黒いふちが付きます）</h2>
     <div class="owngrid">
       <div><div class="cardrow-title"><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#f47230"/></svg>通常プラン</div><div class="cards" id="cards1"></div></div>
       <div><div class="cardrow-title"><svg width="14" height="14"><rect x="2" y="2" width="10" height="10" fill="#257de0" transform="rotate(45 7 7)"/></svg>破格プラン</div><div class="cards" id="cards2"></div></div>
     </div>
-    <p class="hint">件数は、ギガが同じか多くて月額が同じか安い他社プランの数（かけ放題込みのプランも含む）。もう一度押すと解除されます。</p>
+    <p class="hint">件数は絞り込みに関係なく、載せている全プランで数えています（かけ放題込みのプランも含む）。もう一度押すと解除されます。</p>
   </div>
 
   <div class="panel">
@@ -104,14 +104,14 @@ a{color:#1757ac}
       <div class="fg"><span class="lb">その他</span>
         <div class="chips">
           <button class="chip" id="hideCall">かけ放題込みを隠す</button>
-          <button class="chip on" id="keepOwn">当社は常に表示</button>
+          <button class="chip on" id="keepOwn">当社を表示</button>
         </div></div>
       <button class="btn" id="reset">最初の表示に戻す</button>
     </div>
     <div class="co-box">
       <div class="filters" style="margin-bottom:6px">
         <div class="fg"><label for="coSearch">会社名で検索</label><input type="text" id="coSearch" placeholder="例: イオン / ahamo"></div>
-        <span class="hint" style="margin:0">下の会社名を押すと、その会社だけ表示します（いくつでも選べます）。</span>
+        <span class="hint" style="margin:0">下の会社名を押すと、その会社だけ表示します（いくつでも選べます。もう一度押すと解除）。</span>
       </div>
       <div class="chips" id="coChips"></div>
     </div>
@@ -124,6 +124,7 @@ a{color:#1757ac}
       <span><svg width="16" height="16"><circle cx="8" cy="8" r="5" fill="#00b894"/></svg>大手キャリア系（ahamo・povo・LINEMO・UQ・Y!mobile・楽天）</span>
       <span><svg width="16" height="16"><circle cx="8" cy="8" r="5" fill="#9a9a9a"/></svg>格安SIM（MVNO）</span>
       <span><svg width="16" height="16"><circle cx="8" cy="8" r="4" fill="#fff" stroke="#666" stroke-width="2"/></svg>白抜き＝かけ放題込みの金額</span>
+      <span><svg width="16" height="16"><circle cx="8" cy="8" r="5.5" fill="#9a9a9a" stroke="#191919" stroke-width="2"/></svg>黒いふち＝選んだ当社プランよりギガが同じか多く、同額か安い</span>
     </div>
     <p class="status" id="status"></p>
     <div class="chartbox" id="chartbox">
@@ -149,7 +150,7 @@ a{color:#1757ac}
 <script>
 // ===== データ =====
 // [会社, 種類(own1=当社通常 / own2=当社破格 / carrier / mvno), プラン名, GB, 月額(税込), かけ放題込みか(0/1), 備考]
-const ASOF = "2026年12月3日（17社は11月30日の週次チェックの値）";
+const ASOF = "当社と大手キャリア系など6社は2026年12月3日、ほかの17社は11月30日";
 const SRC = {
  "センターモバイル":"https://centermobile.co.jp/about-sim/",
  "イオンモバイル":"https://aeonmobile.jp/pdf/plans_all.pdf",
@@ -235,8 +236,10 @@ const NOTES = [
  "金額はどれも、音声通話つきSIMの「割引を入れない、ふつうの月額（税込）」です。家族割・光回線とのセット割・期間限定キャンペーン・ポイント還元は入れていません。",
  "白抜きの点は、かけ放題（5分・6分・10分など）が月額に含まれているプランです。通話なしのプランと単純には比べられないので、「かけ放題込みを隠す」で外せます。",
  "当社の破格プランは、" + HK + "。安いぶん、混む時間帯は遅くなります。",
- "「当社より安くて容量も多い」は、ギガ数が同じか多く、月額が同じか安い他社プランを数えています（通信の速さ・回線・サポートの違いは見ていません）。",
- "載せていないもの: データ専用SIM／かけ放題セットの上位プラン／速度だけ決まっている使い放題（mineo マイそく など）／ギガ数に上限のないプラン／1年分まとめ買い（povo）。",
+ "当社カードの件数は、ギガ数が同じか多く、月額が同じか安い他社プランを数えています。同じギガ数で安いだけのプラン、同額のプランも入ります（通信の速さ・回線・サポートの違いは見ていません）。",
+ "「1GBあたり」は、そのギガ数を使い切ったときの値です。",
+ "載せていないもの: データ専用SIM／かけ放題を売りにしたセットプラン（当社のかけ放題セット、LIBMO 超ゴーゴー、NURO かけ放題ジャスト など）／速度だけ決まっている使い放題や1日ごとの容量のプラン（mineo マイそく、DTI すごギガ など）／ギガ数に上限のないプラン／100MB未満の月だけの料金（HIS）／1年分まとめ買い（povo）。",
+ "他社には、かけ放題が最初から月額に入っていて外せないプランがあります（白抜きの点）。それは載せています。当社のかけ放題セットは別料金の組み合わせなので載せていません。",
 ];
 // ===== ここまでデータ =====
 
@@ -263,7 +266,7 @@ function visible(){
     if(gmax!==null&&d.gb>gmax)return false;
     if(pmin!==null&&d.price<pmin)return false;
     if(pmax!==null&&d.price>pmax)return false;
-    if(d.own)return S.keepOwn||S.cos.has(d.co)||(S.cos.size===0&&(!q||d.co.toLowerCase().includes(q)||"当社".includes(q)));
+    if(d.own)return S.keepOwn;
     if(!S.cats.has(d.cat))return false;
     if(S.hideCall&&d.call)return false;
     if(S.cos.size>0)return S.cos.has(d.co);
@@ -281,7 +284,7 @@ function drawCards(){
       const nco=new Set(w.map(d=>d.co)).size;
       const b=document.createElement("button");
       b.className="card"+(S.base===o.id?" sel":"");
-      b.innerHTML=`<div class="cap">${o.plan} ${gbs(o.gb)}</div><div class="price">${yen(o.price)}</div><div class="cnt">安くて容量も多い他社<br><b>${w.length}</b>プラン（${nco}社）</div>`;
+      b.innerHTML=`<div class="cap">${o.plan} ${gbs(o.gb)}</div><div class="price">${yen(o.price)}</div><div class="cnt">ギガが同じか多く、同額か安い他社<br><b>${w.length}</b>プラン（${nco}社）</div>`;
       b.onclick=()=>{S.base=(S.base===o.id?null:o.id);render();};
       $(el).appendChild(b);
     });
@@ -314,7 +317,7 @@ function draw(vis){
     const bx=Math.max(M.l,x(Math.max(base.gb,Math.pow(10,lo)))),by=y(base.price);
     h+=`<rect x="${bx}" y="${by}" width="${W-M.r-bx}" height="${H-M.b-by}" fill="#00b894" opacity="0.09"/>`;
     h+=`<line x1="${bx}" x2="${W-M.r}" y1="${by}" y2="${by}" stroke="#008a17" stroke-dasharray="5 4"/><line x1="${bx}" x2="${bx}" y1="${by}" y2="${H-M.b}" stroke="#008a17" stroke-dasharray="5 4"/>`;
-    h+=`<text x="${W-M.r-6}" y="${by+16}" text-anchor="end" font-size="12" fill="#006c10">この範囲＝当社 ${base.plan}${gbs(base.gb)} より容量が多くて安い</text>`;
+    h+=`<text x="${W-M.r-6}" y="${by+16}" text-anchor="end" font-size="12" fill="#006c10">この範囲＝当社 ${base.plan}${gbs(base.gb)} よりギガが同じか多く、同額か安い</text>`;
   }
   // 線: 当社の2本、会社を少数に絞ったときは他社も
   const lineGroups={};
@@ -330,8 +333,8 @@ function draw(vis){
     const win=base&&beats(d,base),dim=base&&!win;
     const r=win?6.5:5;
     h+=d.call
-      ?`<circle cx="${cx}" cy="${cy}" r="${r-1}" fill="#fff" stroke="${win?"#008a17":c}" stroke-width="2.2" opacity="${dim?0.3:1}"/>`
-      :`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${win?"#008a17":c}" stroke="#fff" stroke-width="1.5" opacity="${dim?0.3:(d.cat==="mvno"?0.85:1)}"/>`;
+      ?`${win?`<circle cx="${cx}" cy="${cy}" r="${r+2.5}" fill="none" stroke="#191919" stroke-width="2"/>`:""}<circle cx="${cx}" cy="${cy}" r="${r-1}" fill="#fff" stroke="${c}" stroke-width="2.2" opacity="${dim?0.3:1}"/>`
+      :`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" stroke="${win?"#191919":"#fff"}" stroke-width="${win?2:1.5}" opacity="${dim?0.3:(d.cat==="mvno"&&!win?0.85:1)}"/>`;
     PTS.push({d,cx,cy});
   });
   owns.forEach(d=>{
@@ -415,7 +418,7 @@ const COS=[...new Set(D.filter(d=>!d.own).map(d=>d.co))];
 function drawCos(){
   const q=S.search.trim().toLowerCase();
   $("#coChips").innerHTML="";
-  COS.filter(c=>!q||c.toLowerCase().includes(q)).forEach(c=>{
+  COS.filter(c=>!q||S.cos.has(c)||c.toLowerCase().includes(q)).forEach(c=>{
     const b=document.createElement("button");b.className="chip sm"+(S.cos.has(c)?" on":"");b.textContent=c;
     b.onclick=()=>{S.cos.has(c)?S.cos.delete(c):S.cos.add(c);render();};
     $("#coChips").appendChild(b);
@@ -427,7 +430,10 @@ function render(){
   drawCards();drawCos();draw(vis);drawTable(vis);
   const oth=vis.filter(d=>!d.own),base=S.base!==null?D[S.base]:null;
   let s=`表示中: 他社 <b>${oth.length}</b>プラン（${new Set(oth.map(d=>d.co)).size}社）／全${D.filter(d=>!d.own).length}プラン（${COS.length}社）`;
-  if(base){const w=oth.filter(d=>beats(d,base));s+=`　｜　当社 ${base.plan}${gbs(base.gb)}（${yen(base.price)}）より容量が多くて安い: <b>${w.length}</b>プラン（緑の点）`;}
+  if(base){const w=oth.filter(d=>beats(d,base));s+=`　｜　当社 ${base.plan}${gbs(base.gb)}（${yen(base.price)}）よりギガが同じか多く、同額か安い: 表示中のうち <b>${w.length}</b>プラン（黒いふちの点）`;}
+  if(!oth.length&&vis.length)s+="　｜　この条件に当てはまる他社プランはありません（種類・かけ放題・会社の選び方を見直してください）";
+  const a=num(S.gbMin),b2=num(S.gbMax),c=num(S.pMin),e=num(S.pMax);
+  if((a!==null&&b2!==null&&a>b2)||(c!==null&&e!==null&&c>e))s+="　｜　範囲の下限が上限より大きくなっています";
   $("#status").innerHTML=s;
   document.querySelectorAll("#bandChips .chip").forEach(b=>b.classList.toggle("on",b.dataset.band===S.band));
   document.querySelectorAll("#catChips .chip").forEach(b=>b.classList.toggle("on",S.cats.has(b.dataset.cat)));
