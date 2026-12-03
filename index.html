@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>格安SIM 料金ポジション（社内用）</title>
+<style>
+:root{
+  --page:#f9f9f9; --surface:#fff; --ink:#191919; --ink2:#666; --grid:#e7e7e7; --axis:#c2c2c2;
+  --own1:#f47230; --own2:#257de0; --carrier:#00b894; --mvno:#9a9a9a; --line:#dedede;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:"Yu Gothic UI","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;font-size:14px;line-height:1.6}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 20px 60px}
+h1{font-size:22px;margin:0 0 2px}
+.sub{color:var(--ink2);font-size:13px;margin:0 0 16px}
+h2{font-size:15px;margin:0 0 8px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.owngrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cardrow-title{font-weight:700;font-size:13px;margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.card{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.card:hover{border-color:#999}
+.card.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.card .cap{font-size:12px;color:var(--ink2)}
+.card .price{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.card .cnt{font-size:12px}
+.card .cnt b{font-size:15px}
+.hint{font-size:12px;color:var(--ink2);margin:6px 0 0}
+.filters{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end}
+.fg{display:flex;flex-direction:column;gap:3px}
+.fg>label,.fg>span.lb{font-size:11px;color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{border:1px solid var(--axis);background:#fff;border-radius:999px;padding:3px 11px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.sm{font-size:12px;padding:2px 9px}
+input[type=number],input[type=text],select{font:inherit;font-size:13px;padding:4px 7px;border:1px solid var(--axis);border-radius:6px;background:#fff;color:var(--ink)}
+input[type=number]{width:84px}
+.range{display:flex;align-items:center;gap:4px}
+.btn{border:1px solid var(--axis);background:#fff;border-radius:6px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.co-box{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.chartbox{position:relative}
+#chart{display:block;width:100%;height:auto;font-family:inherit}
+.legend svg,.cardrow-title svg{flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin:0 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.status{font-size:13px;margin:0 0 8px}
+.status b{font-size:15px}
+#tip{position:absolute;pointer-events:none;background:#fff;border:1px solid #999;border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;max-width:300px;z-index:5}
+#tip .t1{font-weight:700}
+#tip .t2{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+#tip .t3{font-size:12px;color:var(--ink2)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
+th{cursor:pointer;user-select:none;font-size:12px;color:var(--ink2);white-space:nowrap;position:sticky;top:0;background:#fff}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.own td{background:#fff6ef;font-weight:700}
+tr.own2 td{background:#eef5fd;font-weight:700}
+tr.win td{background:#f3fbf8}
+.tablewrap{max-height:520px;overflow:auto}
+.sw{display:inline-block;width:11px;height:11px;border-radius:50%}
+.notes{font-size:12px;color:var(--ink2)}
+.notes li{margin-bottom:3px}
+a{color:#1757ac}
+@media(max-width:900px){.owngrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>格安SIM 料金ポジション</h1>
+  <p class="sub">横が「毎月使えるギガ数」、縦が「月額（税込）」。<b>右下にあるほど、ギガが多くて安い＝お得</b>です。社内・商談用（外部公開なし）。<span id="asof"></span></p>
+
+  <div class="panel">
+    <h2>当社のプラン（押すと、そのプランより「ギガが同じか多くて、安い」他社プランに色が付きます）</h2>
+    <div class="owngrid">
+      <div><div class="cardrow-title"><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#f47230"/></svg>通常プラン</div><div class="cards" id="cards1"></div></div>
+      <div><div class="cardrow-title"><svg width="14" height="14"><rect x="2" y="2" width="10" height="10" fill="#257de0" transform="rotate(45 7 7)"/></svg>破格プラン</div><div class="cards" id="cards2"></div></div>
+    </div>
+    <p class="hint">件数は、ギガが同じか多くて月額が同じか安い他社プランの数（かけ放題込みのプランも含む）。もう一度押すと解除されます。</p>
+  </div>
+
+  <div class="panel">
+    <div class="filters">
+      <div class="fg"><span class="lb">容量帯</span>
+        <div class="chips" id="bandChips">
+          <button class="chip on" data-band="all">すべて</button>
+          <button class="chip" data-band="s">小容量（5GBまで）</button>
+          <button class="chip" data-band="m">中容量（5GB超〜20GB）</button>
+          <button class="chip" data-band="l">大容量（20GB超）</button>
+        </div>
+      </div>
+      <div class="fg"><label for="gbExact">ギガ数を1つだけ</label>
+        <select id="gbExact"></select></div>
+      <div class="fg"><span class="lb">ギガ数の範囲</span>
+        <div class="range"><input type="number" id="gbMin" min="0" step="1" placeholder="下限">〜<input type="number" id="gbMax" min="0" step="1" placeholder="上限">GB</div></div>
+      <div class="fg"><span class="lb">月額の範囲（最初は6,500円まで。上限を消すと全部出ます）</span>
+        <div class="range"><input type="number" id="pMin" min="0" step="100" placeholder="何円以上">〜<input type="number" id="pMax" min="0" step="100" placeholder="何円以下">円</div></div>
+      <div class="fg"><span class="lb">種類</span>
+        <div class="chips" id="catChips">
+          <button class="chip on" data-cat="mvno">格安SIM（MVNO）</button>
+          <button class="chip on" data-cat="carrier">大手キャリア系</button>
+        </div></div>
+      <div class="fg"><span class="lb">その他</span>
+        <div class="chips">
+          <button class="chip" id="hideCall">かけ放題込みを隠す</button>
+          <button class="chip on" id="keepOwn">当社は常に表示</button>
+        </div></div>
+      <button class="btn" id="reset">最初の表示に戻す</button>
+    </div>
+    <div class="co-box">
+      <div class="filters" style="margin-bottom:6px">
+        <div class="fg"><label for="coSearch">会社名で検索</label><input type="text" id="coSearch" placeholder="例: イオン / ahamo"></div>
+        <span class="hint" style="margin:0">下の会社名を押すと、その会社だけ表示します（いくつでも選べます）。</span>
+      </div>
+      <div class="chips" id="coChips"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="legend">
+      <span><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#f47230"/></svg>当社 通常プラン</span>
+      <span><svg width="16" height="16"><rect x="2.5" y="2.5" width="11" height="11" fill="#257de0" transform="rotate(45 8 8)"/></svg>当社 破格プラン</span>
+      <span><svg width="16" height="16"><circle cx="8" cy="8" r="5" fill="#00b894"/></svg>大手キャリア系（ahamo・povo・LINEMO・UQ・Y!mobile・楽天）</span>
+      <span><svg width="16" height="16"><circle cx="8" cy="8" r="5" fill="#9a9a9a"/></svg>格安SIM（MVNO）</span>
+      <span><svg width="16" height="16"><circle cx="8" cy="8" r="4" fill="#fff" stroke="#666" stroke-width="2"/></svg>白抜き＝かけ放題込みの金額</span>
+    </div>
+    <p class="status" id="status"></p>
+    <div class="chartbox" id="chartbox">
+      <svg id="chart" viewBox="0 0 1200 600" role="img" aria-label="ギガ数と月額の散布図"></svg>
+      <div id="tip"></div>
+    </div>
+    <p class="hint">点にマウスを乗せると、会社・プラン・容量・金額が出ます。横の目盛りは、小さいギガ数が詰まらないよう幅を調整しています（1→10→100が等間隔）。</p>
+  </div>
+
+  <div class="panel">
+    <h2>一覧（見出しを押すと並び替え）</h2>
+    <div class="tablewrap"><table id="tbl"><thead><tr>
+      <th data-k="co">会社</th><th data-k="plan">プラン</th><th class="n" data-k="gb">容量</th><th class="n" data-k="price">月額（税込）</th><th class="n" data-k="per">1GBあたり</th><th class="n" data-k="diff" id="thDiff">基準との差</th><th data-k="note">備考</th><th>出典</th>
+    </tr></thead><tbody></tbody></table></div>
+  </div>
+
+  <div class="panel">
+    <h2>このページの数字について</h2>
+    <ul class="notes" id="notes"></ul>
+  </div>
+</div>
+
+<script>
+// ===== データ =====
+// [会社, 種類(own1=当社通常 / own2=当社破格 / carrier / mvno), プラン名, GB, 月額(税込), かけ放題込みか(0/1), 備考]
+const ASOF = "2026年12月3日（17社は11月30日の週次チェックの値）";
+const SRC = {
+ "センターモバイル":"https://centermobile.co.jp/about-sim/",
+ "イオンモバイル":"https://aeonmobile.jp/pdf/plans_all.pdf",
+ "IIJmio":"https://www.iijmio.jp/gigaplan/",
+ "mineo":"https://mineo.jp/price/",
+ "HISモバイル":"https://his-mobile.com/domestic/service/jiyujizai290",
+ "NUROモバイル":"https://mobile.nuro.jp/plan/valueplus/",
+ "y.u mobile":"https://www.yumobile.jp/price",
+ "J:COM MOBILE":"https://www.jcom.co.jp/service/mobile/price/",
+ "日本通信SIM":"https://www.nihontsushin.com/service/index.html",
+ "BIGLOBEモバイル":"https://join.biglobe.ne.jp/mobile/plan/",
+ "LIBMO":"https://www.libmo.jp/plan/",
+ "X-mobile":"https://xmobile.ne.jp/greenplan/",
+ "QTmobile":"https://www.qtmobile.jp/price/",
+ "NifMo":"https://nifmo.nifty.com/sim/card_voice/",
+ "DTI SIM":"https://dream.jp/mb/sim/charge/",
+ "ちゅピCOMモバイル":"https://www.chupicom.jp/mobile/plan_giga.html",
+ "だれでもモバイル":"https://daredemomobile.com/plan/",
+ "ahamo":"https://ahamo.com/plan/index.html",
+ "povo":"https://povo.jp/topping-list/",
+ "LINEMO":"https://www.linemo.jp/plan/",
+ "UQ mobile":"https://www.uqwimax.jp/mobile/plan/tokutoku2/",
+ "Y!mobile":"https://www.ymobile.jp/plan/smartphone/",
+ "楽天モバイル":"https://network.mobile.rakuten.co.jp/fee/saikyo-plan/"
+};
+const HK = "昼12〜13時は最大256kbps、夕方17〜19時は最大512kbpsに制限（ほかの時間は制限なし）";
+const RAW = [
+ ["センターモバイル","own1","通常プラン",3,1408,0,"ドコモ回線"],
+ ["センターモバイル","own1","通常プラン",12,1958,0,"ドコモ回線"],
+ ["センターモバイル","own1","通常プラン",20,2728,0,"ドコモ回線"],
+ ["センターモバイル","own1","通常プラン",50,4378,0,"ドコモ回線"],
+ ["センターモバイル","own2","破格プラン",3,935,0,HK],
+ ["センターモバイル","own2","破格プラン",12,1518,0,HK],
+ ["センターモバイル","own2","破格プラン",20,2134,0,HK],
+ ["センターモバイル","own2","破格プラン",50,3234,0,HK],
+ ...[[0.5,803],[1,858],[2,968],[3,1078],[4,1188],[5,1298],[6,1408],[7,1518],[8,1628],[9,1738],[10,1848]].map(a=>["イオンモバイル","mvno","さいてきプラン",a[0],a[1],0,""]),
+ ...[[20,1958],[30,2508],[40,3058],[50,3608],[60,4158],[70,4708],[80,5258],[90,5808],[100,6358],[150,9108],[200,11858]].map(a=>["イオンモバイル","mvno","さいてきプランMORIMORI",a[0],a[1],0,""]),
+ ...[[2,850],[5,950],[10,1400],[15,1600],[25,2000],[35,2400],[45,3300],[55,3900]].map(a=>["IIJmio","mvno","ギガプラン",a[0],a[1],0,""]),
+ ...[[3,1298],[7,1518]].map(a=>["mineo","mvno","マイピタ",a[0],a[1],0,"使い切っても最大1Mbpsで使える"]),
+ ...[[15,1958],[30,2178],[50,2948]].map(a=>["mineo","mvno","マイピタ",a[0],a[1],0,"使い切っても最大3Mbpsで使える"]),
+ ...[[1,550],[3,770],[7,990],[10,1299]].map(a=>["HISモバイル","mvno","自由自在3.0",a[0],a[1],0,""]),
+ ...[[20,1699],[30,1999]].map(a=>["HISモバイル","mvno","自由自在3.0",a[0],a[1],1,"6分かけ放題込み"]),
+ ...[[3,792],[5,990],[10,1485],[15,1790]].map(a=>["NUROモバイル","mvno","バリュープラス",a[0],a[1],0,""]),
+ ["NUROモバイル","mvno","NEOプラン",35,2699,0,"使い切っても最大1Mbps"],
+ ["NUROモバイル","mvno","NEOプランW",55,3980,0,"使い切っても最大1Mbps"],
+ ["y.u mobile","mvno","シングル",20,1390,0,"2026年12月からの新料金"],
+ ["y.u mobile","mvno","シングル U-NEXT",25,3490,0,"動画サービスU-NEXTの月額込み"],
+ ...[[1,1408],[5,1958],[10,2508],[20,3058],[50,3828]].map(a=>["J:COM MOBILE","mvno","Aプラン",a[0],a[1],0,""]),
+ ["日本通信SIM","mvno","合理的シンプル290",1,290,0,"使った分だけ追加（1GB 220円）"],
+ ["日本通信SIM","mvno","合理的みんなのプラン",20,1390,1,"月70分の無料通話か5分かけ放題が込み"],
+ ["日本通信SIM","mvno","合理的50GBプラン",50,2178,0,""],
+ ...[[1,1078],[3,1320],[6,1870],[12,3740],[20,5720],[30,8195]].map(a=>["BIGLOBEモバイル","mvno","音声SIM",a[0],a[1],0,""]),
+ ...[[5,990],[10,1540],[20,1980],[40,2970],[60,3960]].map(a=>["LIBMO","mvno","超なっとくプラン",a[0],a[1],0,""]),
+ ...[[1,715],[3,968],[5,1111],[10,1518],[20,2178],[30,3058],[50,3828],[100,9328]].map(a=>["X-mobile","mvno","グリーンプラン",a[0],a[1],0,""]),
+ ...[[2,1100],[4,1540],[6,1760],[10,1980],[20,2200],[30,2860],[50,3630]].map(a=>["QTmobile","mvno","基本プラン",a[0],a[1],0,""]),
+ ...[[3,1760],[7,2530],[13,3850],[30,4730],[50,6050]].map(a=>["NifMo","mvno","基本プラン",a[0],a[1],0,""]),
+ ...[[2,1485],[4,1650],[8,1980],[16,2420]].map(a=>["DTI SIM","mvno","音声プラン",a[0],a[1],1,"10分かけ放題込み"]),
+ ...[[1,1089],[5,1639],[30,3069],[50,4609]].map(a=>["ちゅピCOMモバイル","mvno","スーパーギガプラン",a[0],a[1],0,"中国地方だけ。セット割の前の金額"]),
+ ...[[1,1990],[3,3700],[5,4500],[10,6100],[20,8700]].map(a=>["だれでもモバイル","mvno","10分かけ放題＋データ",a[0],a[1],1,"審査なし・前払い。10分かけ放題込み"]),
+ ["ahamo","carrier","ahamo（40GBまでの月）",40,3135,1,"5分以内の通話無料が込み。2026年12月からの新料金（段階制）"],
+ ["ahamo","carrier","ahamo（40GB超〜60GBの月）",60,4125,1,"5分以内の通話無料が込み。段階制"],
+ ["ahamo","carrier","ahamo（60GB超〜120GBの月）",120,5115,1,"5分以内の通話無料が込み。段階制"],
+ ["povo","carrier","サブスクトッピング",0.5,600,0,"基本料0円にギガを買い足す形"],
+ ["povo","carrier","データ追加3GB（30日）",3,990,0,"基本料0円にギガを買い足す形"],
+ ["povo","carrier","データ追加5GB（30日）",5,1380,0,"基本料0円にギガを買い足す形"],
+ ["povo","carrier","データ追加30GB（30日）",30,2780,0,"基本料0円にギガを買い足す形"],
+ ["LINEMO","carrier","ベストプラン",3,990,0,"3GBまでの月の金額（段階制）"],
+ ["LINEMO","carrier","ベストプラン",10,2090,0,"3GB超〜10GBの月の金額（段階制）"],
+ ["LINEMO","carrier","ベストプランV",30,2970,1,"5分かけ放題込み"],
+ ["UQ mobile","carrier","トクトクプラン2（5GBまでの月）",5,2948,0,"家族・自宅セット割やカード割を入れる前。全部入れると1,628円"],
+ ["UQ mobile","carrier","トクトクプラン2（5GB超〜30GB）",30,4048,0,"家族・自宅セット割やカード割を入れる前。全部入れると2,728円"],
+ ["UQ mobile","carrier","コミコミプランバリュー",35,3828,1,"10分かけ放題込み"],
+ ["Y!mobile","carrier","シンプル3 S",5,3278,0,"家族割・おうち割・カード割を入れる前の金額"],
+ ["Y!mobile","carrier","シンプル3 M",30,4378,0,"家族割・おうち割・カード割を入れる前の金額"],
+ ["Y!mobile","carrier","シンプル3 L",35,5478,0,"家族割・おうち割・カード割を入れる前の金額"],
+ ["楽天モバイル","carrier","Rakuten最強プラン（3GBまでの月）",3,1078,0,"段階制。20GBを超えた月は無制限で3,278円"],
+ ["楽天モバイル","carrier","Rakuten最強プラン（3GB超〜20GB）",20,2178,0,"段階制。20GBを超えた月は無制限で3,278円"],
+];
+const NOTES = [
+ "料金は各社の公式ページで確かめた値です。当社・ahamo・y.u mobile・UQ mobile・Y!mobile・楽天モバイルは2026年12月3日、そのほかの17社は2026年11月30日（毎週の料金チェック）に確認。一覧の「公式の料金ページ」から元のページを開けます。",
+ "当社の破格プラン20GBは2,134円で載せています（公式の料金ページの値。破格プランの紹介ページだけ2,124円と書かれていて、食い違っています）。",
+ "ahamo・LINEMO・楽天モバイル・UQ mobile の一部は、使った量で金額が変わる「段階制」です。その段の上限のギガ数の位置に点を置いています。",
+ "金額はどれも、音声通話つきSIMの「割引を入れない、ふつうの月額（税込）」です。家族割・光回線とのセット割・期間限定キャンペーン・ポイント還元は入れていません。",
+ "白抜きの点は、かけ放題（5分・6分・10分など）が月額に含まれているプランです。通話なしのプランと単純には比べられないので、「かけ放題込みを隠す」で外せます。",
+ "当社の破格プランは、" + HK + "。安いぶん、混む時間帯は遅くなります。",
+ "「当社より安くて容量も多い」は、ギガ数が同じか多く、月額が同じか安い他社プランを数えています（通信の速さ・回線・サポートの違いは見ていません）。",
+ "載せていないもの: データ専用SIM／かけ放題セットの上位プラン／速度だけ決まっている使い放題（mineo マイそく など）／ギガ数に上限のないプラン／1年分まとめ買い（povo）。",
+];
+// ===== ここまでデータ =====
+
+const D = RAW.map((r,i)=>({id:i,co:r[0],cat:r[1],plan:r[2],gb:r[3],price:r[4],call:!!r[5],note:r[6],own:r[1].startsWith("own"),per:Math.round(r[4]/r[3])}));
+const OWN = D.filter(d=>d.own);
+const COLOR = {own1:"#f47230",own2:"#257de0",carrier:"#00b894",mvno:"#9a9a9a"};
+const yen = n=>n.toLocaleString("ja-JP")+"円";
+const gbs = g=>(g<1?g*1000+"MB":g+"GB");
+const $ = s=>document.querySelector(s);
+
+const S = {band:"all",gbExact:"",gbMin:"",gbMax:"",pMin:"",pMax:"",cats:new Set(["mvno","carrier"]),hideCall:false,keepOwn:true,cos:new Set(),search:"",base:null,sort:{k:"price",dir:1}};
+
+function beats(d,b){return !d.own && d.gb>=b.gb && d.price<=b.price;}
+function inBand(g,b){return b==="all"||(b==="s"&&g<=5)||(b==="m"&&g>5&&g<=20)||(b==="l"&&g>20);}
+function num(v){return v===""?null:Number(v);}
+
+function visible(){
+  const gmin=num(S.gbMin),gmax=num(S.gbMax),pmin=num(S.pMin),pmax=num(S.pMax),gx=num(S.gbExact);
+  const q=S.search.trim().toLowerCase();
+  return D.filter(d=>{
+    if(!inBand(d.gb,S.band))return false;
+    if(gx!==null&&d.gb!==gx)return false;
+    if(gmin!==null&&d.gb<gmin)return false;
+    if(gmax!==null&&d.gb>gmax)return false;
+    if(pmin!==null&&d.price<pmin)return false;
+    if(pmax!==null&&d.price>pmax)return false;
+    if(d.own)return S.keepOwn||S.cos.has(d.co)||(S.cos.size===0&&(!q||d.co.toLowerCase().includes(q)||"当社".includes(q)));
+    if(!S.cats.has(d.cat))return false;
+    if(S.hideCall&&d.call)return false;
+    if(S.cos.size>0)return S.cos.has(d.co);
+    if(q)return d.co.toLowerCase().includes(q);
+    return true;
+  });
+}
+
+// ---- 当社カード ----
+function drawCards(){
+  for(const [cat,el] of [["own1","#cards1"],["own2","#cards2"]]){
+    $(el).innerHTML="";
+    OWN.filter(d=>d.cat===cat).forEach(o=>{
+      const w=D.filter(d=>beats(d,o));
+      const nco=new Set(w.map(d=>d.co)).size;
+      const b=document.createElement("button");
+      b.className="card"+(S.base===o.id?" sel":"");
+      b.innerHTML=`<div class="cap">${o.plan} ${gbs(o.gb)}</div><div class="price">${yen(o.price)}</div><div class="cnt">安くて容量も多い他社<br><b>${w.length}</b>プラン（${nco}社）</div>`;
+      b.onclick=()=>{S.base=(S.base===o.id?null:o.id);render();};
+      $(el).appendChild(b);
+    });
+  }
+}
+
+// ---- グラフ ----
+const W=1200,H=600,M={l:70,r:30,t:20,b:52};
+let PTS=[];
+function niceMax(v){const st=v>8000?2000:v>4000?1000:500;return Math.ceil(v*1.06/st)*st;}
+function draw(vis){
+  const svg=$("#chart");
+  if(!vis.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#666" font-size="16">この条件に当てはまるプランがありません</text>`;PTS=[];return;}
+  const gmin=Math.min(...vis.map(d=>d.gb)),gmax=Math.max(...vis.map(d=>d.gb));
+  const lo=Math.log10(gmin)-0.08,hi=Math.log10(gmax)+0.08;
+  const ymax=niceMax(Math.max(...vis.map(d=>d.price)));
+  const x=g=>M.l+(Math.log10(g)-lo)/(hi-lo)*(W-M.l-M.r);
+  const y=p=>H-M.b-p/ymax*(H-M.t-M.b);
+  let h="";
+  const ystep=ymax>8000?2000:ymax>4000?1000:500;
+  for(let v=0;v<=ymax;v+=ystep){h+=`<line x1="${M.l}" x2="${W-M.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v?"#e7e7e7":"#c2c2c2"}"/><text x="${M.l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#666">${v.toLocaleString()}円</text>`;}
+  let ticks=[0.5,1,2,3,5,7,10,12,15,20,30,40,50,70,100,150,200].filter(t=>t>=gmin*0.999&&t<=gmax*1.001);
+  const keep=[];ticks.forEach(t=>{if(!keep.length||x(t)-x(keep[keep.length-1])>44)keep.push(t);});
+  keep.forEach(t=>{h+=`<line x1="${x(t)}" x2="${x(t)}" y1="${M.t}" y2="${H-M.b}" stroke="#f0f0f0"/><text x="${x(t)}" y="${H-M.b+18}" text-anchor="middle" font-size="12" fill="#666">${gbs(t)}</text>`;});
+  h+=`<text x="${(M.l+W-M.r)/2}" y="${H-8}" text-anchor="middle" font-size="13" fill="#666">毎月使えるギガ数　→ 右ほど多い</text>`;
+  h+=`<text transform="translate(16 ${(M.t+H-M.b)/2}) rotate(-90)" text-anchor="middle" font-size="13" fill="#666">月額（税込）　↓ 下ほど安い</text>`;
+  h+=`<text x="${W-M.r-8}" y="${H-M.b-10}" text-anchor="end" font-size="13" fill="#008a17" font-weight="700">お得（ギガ多い・安い）↘</text>`;
+  const base=S.base!==null?D[S.base]:null;
+  if(base&&base.gb<=gmax*1.2&&base.price<=ymax){
+    const bx=Math.max(M.l,x(Math.max(base.gb,Math.pow(10,lo)))),by=y(base.price);
+    h+=`<rect x="${bx}" y="${by}" width="${W-M.r-bx}" height="${H-M.b-by}" fill="#00b894" opacity="0.09"/>`;
+    h+=`<line x1="${bx}" x2="${W-M.r}" y1="${by}" y2="${by}" stroke="#008a17" stroke-dasharray="5 4"/><line x1="${bx}" x2="${bx}" y1="${by}" y2="${H-M.b}" stroke="#008a17" stroke-dasharray="5 4"/>`;
+    h+=`<text x="${W-M.r-6}" y="${by+16}" text-anchor="end" font-size="12" fill="#006c10">この範囲＝当社 ${base.plan}${gbs(base.gb)} より容量が多くて安い</text>`;
+  }
+  // 線: 当社の2本、会社を少数に絞ったときは他社も
+  const lineGroups={};
+  const few=new Set(vis.filter(d=>!d.own).map(d=>d.co)).size<=3;
+  vis.forEach(d=>{if(d.own||few){const k=d.co+"|"+(d.own?d.cat:d.plan.replace(/データ追加.*|サブスク.*/,"t"));(lineGroups[k]=lineGroups[k]||[]).push(d);}});
+  Object.values(lineGroups).forEach(g=>{if(g.length<2)return;g.sort((a,b)=>a.gb-b.gb);
+    h+=`<polyline fill="none" stroke="${COLOR[g[0].cat]}" stroke-width="${g[0].own?2.5:1.5}" opacity="${g[0].own?0.9:0.6}" points="${g.map(d=>x(d.gb)+","+y(d.price)).join(" ")}"/>`;});
+  // 点
+  PTS=[];
+  const others=vis.filter(d=>!d.own),owns=vis.filter(d=>d.own);
+  others.forEach(d=>{
+    const cx=x(d.gb),cy=y(d.price),c=COLOR[d.cat];
+    const win=base&&beats(d,base),dim=base&&!win;
+    const r=win?6.5:5;
+    h+=d.call
+      ?`<circle cx="${cx}" cy="${cy}" r="${r-1}" fill="#fff" stroke="${win?"#008a17":c}" stroke-width="2.2" opacity="${dim?0.3:1}"/>`
+      :`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${win?"#008a17":c}" stroke="#fff" stroke-width="1.5" opacity="${dim?0.3:(d.cat==="mvno"?0.85:1)}"/>`;
+    PTS.push({d,cx,cy});
+  });
+  owns.forEach(d=>{
+    const cx=x(d.gb),cy=y(d.price),c=COLOR[d.cat],sel=base&&base.id===d.id;
+    if(sel)h+=`<circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="#191919" stroke-width="2"/>`;
+    h+=d.cat==="own1"
+      ?`<circle cx="${cx}" cy="${cy}" r="9" fill="${c}" stroke="#fff" stroke-width="2"/>`
+      :`<rect x="${cx-7.5}" y="${cy-7.5}" width="15" height="15" fill="${c}" stroke="#fff" stroke-width="2" transform="rotate(45 ${cx} ${cy})"/>`;
+    PTS.push({d,cx,cy});
+  });
+  // ラベル: 当社は常に。他社は点が少ないときだけ
+  // ラベルは、ほかのラベルや当社の点と重ならない位置を4か所から選ぶ
+  const placed=owns.map(d=>({x1:x(d.gb)-11,x2:x(d.gb)+11,y1:y(d.price)-11,y2:y(d.price)+11}));
+  const hit=(a,b)=>a.x1<b.x2&&a.x2>b.x1&&a.y1<b.y2&&a.y2>b.y1;
+  const lab=(cx,cy,txt,up,bold)=>{
+    const fs=bold?13:11.5,w=txt.length*fs*0.82+6;
+    const opts=up?[[1,-1],[1,1],[-1,-1],[-1,1]]:[[1,1],[1,-1],[-1,1],[-1,-1]];
+    let pick=null;
+    for(const [sx,sy] of opts){
+      const tx=cx+sx*13,ty=cy+(sy<0?-11:19);
+      const bx={x1:sx>0?tx:tx-w,x2:sx>0?tx+w:tx,y1:ty-fs,y2:ty+3};
+      if(bx.x1<M.l||bx.x2>W-4||bx.y1<2)continue;
+      if(!placed.some(q=>hit(bx,q))){pick={tx,ty,sx,bx};break;}
+      if(!pick)pick={tx,ty,sx,bx};
+    }
+    if(!pick)return "";
+    placed.push(pick.bx);
+    return `<text x="${pick.tx}" y="${pick.ty}" text-anchor="${pick.sx>0?"start":"end"}" font-size="${fs}" font-weight="${bold?700:400}" fill="#191919" stroke="#fff" stroke-width="3.5" paint-order="stroke">${txt}</text>`;
+  };
+  owns.forEach(d=>{h+=lab(x(d.gb),y(d.price),`${d.cat==="own1"?"当社 通常":"当社 破格"} ${gbs(d.gb)} ${yen(d.price)}`,d.cat==="own1",true);});
+  if(others.length<=14)others.forEach(d=>{h+=lab(x(d.gb),y(d.price),`${d.co} ${gbs(d.gb)} ${yen(d.price)}`,false,false);});
+  svg.innerHTML=h;
+}
+
+// ---- マウスオーバー ----
+const tip=$("#tip"),box=$("#chartbox");
+function showTip(ev){
+  const svg=$("#chart"),r=svg.getBoundingClientRect(),k=W/r.width;
+  const mx=(ev.clientX-r.left)*k,my=(ev.clientY-r.top)*k;
+  let best=null,bd=1e9;
+  PTS.forEach(p=>{const dd=Math.hypot(p.cx-mx,p.cy-my)-(p.d.own?4:0);if(dd<bd){bd=dd;best=p;}});
+  if(!best||bd>22){tip.style.display="none";return;}
+  const same=PTS.filter(p=>Math.hypot(p.cx-best.cx,p.cy-best.cy)<4).map(p=>p.d);
+  let h=same.length>1?`<div class="t3">同じ位置に${same.length}プランあります</div>`:"";
+  same.forEach((d,i)=>{
+    if(i)h+=`<hr style="border:0;border-top:1px solid #ddd;margin:6px 0">`;
+    h+=`<div class="t1"><span class="sw" style="background:${COLOR[d.cat]}"></span> ${d.own?"当社（センターモバイル）":d.co}</div><div>${d.plan}・${gbs(d.gb)}</div><div class="t2">${yen(d.price)}<span class="t3"> /月（税込）</span></div><div class="t3">1GBあたり 約${yen(d.per)}${d.call?"・かけ放題込み":""}</div>`;
+    if(d.note)h+=`<div class="t3">${d.note}</div>`;
+    if(!d.own){
+      const ref=S.base!==null?[D[S.base]]:OWN.filter(o=>o.gb===d.gb);
+      ref.forEach(o=>{const df=d.price-o.price,g=d.gb-o.gb;
+        h+=`<div class="t3" style="color:#191919;margin-top:3px">当社 ${o.plan}${gbs(o.gb)}（${yen(o.price)}）より <b>${df===0?"同額":Math.abs(df).toLocaleString()+"円"+(df<0?"安い":"高い")}</b>${g?`・ギガは${Math.abs(g)}GB${g>0?"多い":"少ない"}`:""}</div>`;});
+    }
+  });
+  tip.innerHTML=h;tip.style.display="block";
+  const px=best.cx/k,py=best.cy/k,tw=tip.offsetWidth,th=tip.offsetHeight;
+  tip.style.left=Math.max(0,Math.min(r.width-tw,px+(px>r.width-tw-30?-tw-14:14)))+"px";
+  tip.style.top=Math.max(0,py-th-12<0?py+14:py-th-12)+"px";
+}
+box.addEventListener("mousemove",showTip);
+box.addEventListener("mouseleave",()=>tip.style.display="none");
+box.addEventListener("click",ev=>{showTip(ev);});
+
+// ---- 一覧 ----
+function drawTable(vis){
+  const base=S.base!==null?D[S.base]:null;
+  $("#thDiff").textContent=base?`当社${base.plan}${gbs(base.gb)}との差`:"基準との差";
+  const rows=vis.map(d=>({...d,diff:base?d.price-base.price:null}));
+  const k=S.sort.k,dir=S.sort.dir;
+  rows.sort((a,b)=>{const A=a[k],B=b[k];return (typeof A==="number"&&typeof B==="number"?A-B:String(A??"").localeCompare(String(B??""),"ja"))*dir||a.price-b.price;});
+  $("#tbl tbody").innerHTML=rows.map(d=>{
+    const cls=d.cat==="own1"?"own":d.cat==="own2"?"own2":(base&&beats(d,base)?"win":"");
+    const diff=d.diff===null||d.id===S.base?"":(d.diff===0?"同額":(d.diff>0?"+":"−")+Math.abs(d.diff).toLocaleString()+"円");
+    return `<tr class="${cls}"><td><span class="sw" style="background:${COLOR[d.cat]}"></span> ${d.own?"当社（センターモバイル）":d.co}</td><td>${d.plan}</td><td class="n">${gbs(d.gb)}</td><td class="n">${yen(d.price)}</td><td class="n">${yen(d.per)}</td><td class="n">${diff}</td><td>${d.call&&!d.note.includes("かけ放題")?"かけ放題込み ":""}${d.note}</td><td><a href="${SRC[d.co]}" target="_blank" rel="noopener">公式の料金ページ</a></td></tr>`;
+  }).join("");
+}
+document.querySelectorAll("#tbl th[data-k]").forEach(th=>th.onclick=()=>{const k=th.dataset.k;S.sort=S.sort.k===k?{k,dir:-S.sort.dir}:{k,dir:1};render();});
+
+// ---- 会社チップ ----
+const COS=[...new Set(D.filter(d=>!d.own).map(d=>d.co))];
+function drawCos(){
+  const q=S.search.trim().toLowerCase();
+  $("#coChips").innerHTML="";
+  COS.filter(c=>!q||c.toLowerCase().includes(q)).forEach(c=>{
+    const b=document.createElement("button");b.className="chip sm"+(S.cos.has(c)?" on":"");b.textContent=c;
+    b.onclick=()=>{S.cos.has(c)?S.cos.delete(c):S.cos.add(c);render();};
+    $("#coChips").appendChild(b);
+  });
+}
+
+function render(){
+  const vis=visible();
+  drawCards();drawCos();draw(vis);drawTable(vis);
+  const oth=vis.filter(d=>!d.own),base=S.base!==null?D[S.base]:null;
+  let s=`表示中: 他社 <b>${oth.length}</b>プラン（${new Set(oth.map(d=>d.co)).size}社）／全${D.filter(d=>!d.own).length}プラン（${COS.length}社）`;
+  if(base){const w=oth.filter(d=>beats(d,base));s+=`　｜　当社 ${base.plan}${gbs(base.gb)}（${yen(base.price)}）より容量が多くて安い: <b>${w.length}</b>プラン（緑の点）`;}
+  $("#status").innerHTML=s;
+  document.querySelectorAll("#bandChips .chip").forEach(b=>b.classList.toggle("on",b.dataset.band===S.band));
+  document.querySelectorAll("#catChips .chip").forEach(b=>b.classList.toggle("on",S.cats.has(b.dataset.cat)));
+  $("#hideCall").classList.toggle("on",S.hideCall);$("#keepOwn").classList.toggle("on",S.keepOwn);
+}
+
+// ---- 操作 ----
+$("#gbExact").innerHTML=`<option value="">すべて</option>`+[...new Set(D.map(d=>d.gb))].sort((a,b)=>a-b).map(g=>`<option value="${g}">${gbs(g)}</option>`).join("");
+document.querySelectorAll("#bandChips .chip").forEach(b=>b.onclick=()=>{S.band=b.dataset.band;render();});
+document.querySelectorAll("#catChips .chip").forEach(b=>b.onclick=()=>{const c=b.dataset.cat;S.cats.has(c)?S.cats.delete(c):S.cats.add(c);render();});
+$("#hideCall").onclick=()=>{S.hideCall=!S.hideCall;render();};
+$("#keepOwn").onclick=()=>{S.keepOwn=!S.keepOwn;render();};
+[["gbExact","gbExact"],["gbMin","gbMin"],["gbMax","gbMax"],["pMin","pMin"],["pMax","pMax"]].forEach(([id,k])=>$("#"+id).addEventListener("input",e=>{S[k]=e.target.value;render();}));
+$("#coSearch").addEventListener("input",e=>{S.search=e.target.value;render();});
+$("#reset").onclick=()=>{Object.assign(S,{band:"all",gbExact:"",gbMin:"",gbMax:"",pMin:"",pMax:"6500",hideCall:false,keepOwn:true,search:"",base:null});S.cats=new Set(["mvno","carrier"]);S.cos.clear();
+  ["gbExact","gbMin","gbMax","pMin","pMax","coSearch"].forEach(id=>$("#"+id).value="");$("#pMax").value="6500";render();};
+$("#asof").textContent="　料金の確認日: "+ASOF;
+$("#notes").innerHTML=NOTES.map(n=>`<li>${n}</li>`).join("");
+// 初期表示: 高すぎて全体を押しつぶす点（6,500円超）は最初だけ外しておく
+S.pMax="6500";$("#pMax").value="6500";
+render();
+</script>
+</body>
+</html>
